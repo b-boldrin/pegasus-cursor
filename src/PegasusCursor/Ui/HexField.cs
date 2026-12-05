@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace PegasusCursor.Ui;
 
-/// <summary>Campo de cor em hexadecimal com aparencia de input do EasyWork.</summary>
+/// <summary>Campo de cor em hexadecimal com aparencia de input do app.</summary>
 internal sealed class HexField : Control
 {
     private readonly TextBox _box;

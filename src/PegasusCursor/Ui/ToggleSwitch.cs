@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace PegasusCursor.Ui;
 
-/// <summary>Chave liga/desliga desenhada a mao, no estilo do EasyWork.</summary>
+/// <summary>Chave liga/desliga desenhada a mao, no estilo do app.</summary>
 internal sealed class ToggleSwitch : Control
 {
     private readonly System.Windows.Forms.Timer _animation;

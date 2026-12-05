@@ -73,7 +73,7 @@
         </Border>
         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="3">
           <TextBlock Text="Pegasus Cursor" Classes="title" />
-          <TextBlock Text="O cursor do EasyWork, agora no Linux." Classes="muted" />
+          <TextBlock Text="O cursor do Pegasus, agora no Linux." Classes="muted" />
           <Border Background="#161b22" BorderBrush="#21262d" BorderThickness="1"
                   CornerRadius="12" Padding="10,3" HorizontalAlignment="Left" Margin="0,4,0,0">
             <StackPanel Orientation="Horizontal" Spacing="6">

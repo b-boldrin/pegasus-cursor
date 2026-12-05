@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 
 namespace PegasusCursor;
 
-/// <summary>Carrega a arte original do EasyWork e gera as versoes coloridas.</summary>
+/// <summary>Carrega a arte do Pegasus e gera as versões coloridas.</summary>
 internal static class PegasusArt
 {
     private const string ResourceName = "PegasusCursor.pegasus.png";

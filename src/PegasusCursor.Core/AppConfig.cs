@@ -15,7 +15,7 @@ public sealed class AppConfig
 
     public bool Rainbow { get; set; } = true;
 
-    /// <summary>Graus de matiz por segundo. O EasyWork usa 30.</summary>
+    /// <summary>Graus de matiz por segundo (padrão: 30).</summary>
     public int RainbowSpeed { get; set; } = 30;
 
     public bool StartWithSystem { get; set; }
@@ -60,7 +60,7 @@ public sealed class AppConfig
 
     public static string ToHex(Color color) => $"#{color.R:x2}{color.G:x2}{color.B:x2}";
 
-    /// <summary>Mesmo calculo de cor do modulo pegasus-cursor do EasyWork.</summary>
+    /// <summary>Conversão HSL para RGB usada pelo Rainbow Mode.</summary>
     public static Color FromHsl(double hue, double saturation = 0.9, double lightness = 0.62)
     {
         var h = ((hue % 360) + 360) % 360 / 60.0;

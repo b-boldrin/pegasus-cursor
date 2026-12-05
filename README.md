@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  O cursor do <a href="https://github.com/DaviSanttos/easyWork">EasyWork</a>, agora no Windows e no Linux.
+  O cursor do Pegasus, agora no Windows e no Linux.
 </p>
 
 <p align="center">
@@ -139,13 +139,13 @@ valendo depois de fechar.
 
 **Windows**
 
-- A arte e o PNG 64x64 do modulo `pegasus-cursor` do EasyWork.
+- A arte é um PNG 64x64 com a asa do Pegasus.
 - O app desenha a arte no tamanho do cursor do sistema e pinta somente os
   pixels opacos com a cor escolhida (o mesmo efeito do `source-in` do canvas).
 - O hot spot fica em `(3, 3)`, proporcional ao original de 32 px.
-- A seta do sistema e trocada com `SetSystemCursor(OCR_NORMAL)`.
-- O Rainbow usa o mesmo calculo do EasyWork: passo de 150 ms, 30 graus por
-  segundo, HSL com saturacao 90% e luminosidade 62%.
+- A seta do sistema é trocada com `SetSystemCursor(OCR_NORMAL)`.
+- O Rainbow usa passo de 150 ms, 30 graus por segundo, HSL com saturação 90% e
+  luminosidade 62%.
 - Ao sair, `SystemParametersInfo(SPI_SETCURSORS)` recarrega o esquema de
   cursores do Windows.
 
@@ -223,10 +223,6 @@ tools/make_icon.py         gera o .ico a partir da arte (requer Pillow)
 Releases: todo push na `main` atualiza a release `latest` (pre-release), e tags
 `v*` criam releases versionadas, ambas com os binarios de Windows e Linux.
 
-## Creditos
+## Licença
 
-- Arte original e ideia do cursor: [EasyWork](https://github.com/DaviSanttos/easyWork),
-  licenca MIT. Veja [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- Codigo deste app: MIT, veja [LICENSE](LICENSE).
-
-Projeto independente, sem vinculo oficial com o EasyWork.
+Código e arte deste repositório: MIT, veja [LICENSE](LICENSE).

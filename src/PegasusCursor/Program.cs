@@ -1,4 +1,5 @@
 using System.Threading;
+using PegasusCursor.Core;
 
 namespace PegasusCursor;
 
@@ -13,6 +14,11 @@ internal static class Program
 
         try
         {
+            if (args.Any(arg => arg.Equals("--ui-preview", StringComparison.OrdinalIgnoreCase)))
+            {
+                return PreviewUi();
+            }
+
             return Run(args);
         }
         catch (Exception ex)
@@ -33,8 +39,7 @@ internal static class Program
     }
 
     private static int Run(string[] args)
-    {
-        using var mutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
+    {        using var mutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
         if (!createdNew)
         {
             // Ja existe um Pegasus rodando: pede para ele abrir as configuracoes
@@ -58,6 +63,29 @@ internal static class Program
         });
 
         Application.Run(app);
+        return 0;
+    }
+
+    /// <summary>
+    /// Abre so a janela de configuracao, sem bandeja e sem trocar o cursor.
+    /// Usado para gerar as imagens de documentacao.
+    /// </summary>
+    private static int PreviewUi()
+    {
+        ApplicationConfiguration.Initialize();
+
+        var config = new AppConfig();
+        config.Normalize();
+
+        var art = PegasusArt.Load();
+        using var engine = new CursorEngine(art);
+        engine.SetPreviewColor(
+            config.Rainbow
+                ? AppConfig.FromHsl(285)
+                : AppConfig.ParseColor(config.Color));
+
+        using var form = new MainForm(config, engine, art) { PreviewMode = true };
+        Application.Run(form);
         return 0;
     }
 

@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>PegasusCursor</AssemblyName>
     <RootNamespace>PegasusCursor.Linux</RootNamespace>
+    <Version>1.0.1</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 

@@ -39,8 +39,8 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         var firstRun = !File.Exists(ConfigStore.FilePath);
-        _config = ConfigStore.Load();
-        if (firstRun) _config.RestoreOnExit = false;
+        _config = LinuxDesktop.IsLinux ? ConfigStore.Load() : new AppConfig { RestoreOnExit = false };
+        if (LinuxDesktop.IsLinux && firstRun) _config.RestoreOnExit = false;
 
         _cursor = new LinuxCursorTheme(_config);
         _art = PegasusImage.LoadArt();

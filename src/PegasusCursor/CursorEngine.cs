@@ -5,12 +5,12 @@ namespace PegasusCursor;
 
 /// <summary>
 /// Mantem o cursor do sistema com a arte do Pegasus, aplicando a cor fixa ou
-/// girando a matiz (Rainbow Mode) com a mesma velocidade do modulo do EasyWork.
+/// girando a matiz (Rainbow Mode) no mesmo ritmo do cursor original.
 /// </summary>
 internal sealed class CursorEngine : IDisposable
 {
-    // Mesmos numeros do pegasus-cursor do EasyWork: passo de 150 ms, 30 graus/s,
-    // matiz com saturacao 90% e luminosidade 62%, hot spot em (3,3) de 32 px.
+    // Passo de 150 ms, 30 graus/s, matiz com saturação 90% e luminosidade 62%,
+    // hot spot em (3,3) de 32 px.
     private const int StepMs = 150;
     private const double HotspotAt32 = 3;
 
@@ -34,6 +34,9 @@ internal sealed class CursorEngine : IDisposable
     public Color CurrentColor { get; private set; } = AppConfig.ParseColor(AppConfig.DefaultColor);
 
     public bool IsApplied => _applied;
+
+    /// <summary>Usado pelo modo --ui-preview: mostra uma cor sem trocar o cursor.</summary>
+    public void SetPreviewColor(Color color) => CurrentColor = color;
 
     public void Update(AppConfig config, bool restartHue = false)
     {

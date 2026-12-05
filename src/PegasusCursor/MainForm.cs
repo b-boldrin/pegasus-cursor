@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Drawing;
 using PegasusCursor.Core;
 using System.Drawing.Drawing2D;
@@ -52,6 +53,10 @@ internal sealed class MainForm : Form
     public event EventHandler<AppConfig>? ConfigChanged;
     public event EventHandler? QuitRequested;
 
+    /// <summary>Modo somente-leitura para gerar screenshots sem tocar no cursor.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool PreviewMode { get; set; }
+
     public MainForm(AppConfig config, CursorEngine engine, Bitmap art)
     {
         _config = config.Clone();
@@ -94,13 +99,13 @@ internal sealed class MainForm : Form
         _quit = new FlatButton { Text = "Sair", Style = ButtonStyle.Danger };
 
         _title = MakeLabel("Pegasus Cursor", Theme.Title, Theme.Text, Theme.Background);
-        _subtitle = MakeLabel("O cursor do EasyWork, agora no Windows.", Theme.Small, Theme.Muted, Theme.Background);
+        _subtitle = MakeLabel("O cursor do Pegasus, agora no Windows.", Theme.Small, Theme.Muted, Theme.Background);
         _enabledTitle = MakeLabel("Ativar Pegasus Cursor", Theme.Section, Theme.Text, Theme.Card);
         _enabledHint = MakeLabel("Aplica a asa do Pegasus em todo o Windows.", Theme.Small, Theme.Muted, Theme.Card);
         _colorTitle = MakeLabel("Cor padrão", Theme.Section, Theme.Text, Theme.Card);
         _colorHint = MakeLabel("Usada quando o Rainbow Mode está desligado.", Theme.Small, Theme.Muted, Theme.Card);
         _rainbowTitle = MakeLabel("Rainbow Mode", Theme.Section, Theme.Text, Theme.Card);
-        _rainbowHint = MakeLabel("A cor gira pelo espectro, como no EasyWork.", Theme.Small, Theme.Muted, Theme.Card);
+        _rainbowHint = MakeLabel("A cor gira pelo espectro, em tempo real.", Theme.Small, Theme.Muted, Theme.Card);
         _speedCaption = MakeLabel("Velocidade", Theme.Small, Theme.Muted, Theme.Card);
         _startTitle = MakeLabel("Iniciar com o Windows", Theme.Section, Theme.Text, Theme.Card);
         _restoreTitle = MakeLabel("Restaurar o cursor ao sair", Theme.Section, Theme.Text, Theme.Card);
@@ -354,7 +359,7 @@ internal sealed class MainForm : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (!_allowClose && e.CloseReason == CloseReason.UserClosing)
+        if (!_allowClose && !PreviewMode && e.CloseReason == CloseReason.UserClosing)
         {
             e.Cancel = true;
             Hide();

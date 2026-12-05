@@ -5,7 +5,7 @@ using StbImageSharp;
 namespace PegasusCursor.Linux;
 
 /// <summary>
-/// Decodifica a arte do EasyWork, redimensiona e pinta os pixels opacos.
+/// Decodifica a arte do Pegasus, redimensiona e pinta os pixels opacos.
 /// A arte e branca, entao a interpolacao so precisa cuidar do canal alpha.
 /// </summary>
 internal static class PegasusImage

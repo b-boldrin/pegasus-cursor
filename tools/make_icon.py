@@ -1,4 +1,4 @@
-"""Gera o icone do Pegasus Cursor a partir da arte original do EasyWork.
+"""Gera o icone do Pegasus Cursor a partir da arte do Pegasus.
 
 Uso: python tools/make_icon.py
 Saida: src/PegasusCursor/Resources/pegasus.ico e assets/icon.png
