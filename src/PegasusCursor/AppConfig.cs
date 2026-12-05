@@ -1,0 +1,84 @@
+using System.Drawing;
+using System.Globalization;
+
+namespace PegasusCursor;
+
+/// <summary>Preferencias do Pegasus Cursor. Persistidas em %APPDATA%\PegasusCursor\config.json.</summary>
+internal sealed class AppConfig
+{
+    public const string DefaultColor = "#e6edf3";
+
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Cor base, usada quando o Rainbow Mode esta desligado.</summary>
+    public string Color { get; set; } = DefaultColor;
+
+    public bool Rainbow { get; set; } = true;
+
+    /// <summary>Graus de matiz por segundo. O EasyWork usa 30.</summary>
+    public int RainbowSpeed { get; set; } = 30;
+
+    public bool StartWithWindows { get; set; }
+
+    public bool RestoreOnExit { get; set; } = true;
+
+    public AppConfig Clone() => (AppConfig)MemberwiseClone();
+
+    public void Normalize()
+    {
+        Color = ToHex(ParseColor(Color));
+        RainbowSpeed = Math.Clamp(RainbowSpeed, 5, 240);
+    }
+
+    public static Color ParseColor(string? value) =>
+        TryParseColor(value, out var color) ? color : ColorTranslator.FromHtml(DefaultColor);
+
+    public static bool TryParseColor(string? value, out Color color)
+    {
+        color = ColorTranslator.FromHtml(DefaultColor);
+        if (string.IsNullOrWhiteSpace(value)) return false;
+
+        var text = value.Trim();
+        if (!text.StartsWith('#')) text = "#" + text;
+        if (text.Length == 4)
+        {
+            text = string.Concat("#", text[1], text[1], text[2], text[2], text[3], text[3]);
+        }
+
+        if (text.Length != 7) return false;
+        foreach (var c in text.AsSpan(1))
+        {
+            if (!Uri.IsHexDigit(c)) return false;
+        }
+
+        color = System.Drawing.Color.FromArgb(
+            int.Parse(text.Substring(1, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture),
+            int.Parse(text.Substring(3, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture),
+            int.Parse(text.Substring(5, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+        return true;
+    }
+
+    public static string ToHex(Color color) => $"#{color.R:x2}{color.G:x2}{color.B:x2}";
+
+    /// <summary>Mesmo calculo de cor do modulo pegasus-cursor do EasyWork.</summary>
+    public static Color FromHsl(double hue, double saturation = 0.9, double lightness = 0.62)
+    {
+        var h = ((hue % 360) + 360) % 360 / 60.0;
+        var c = (1 - Math.Abs(2 * lightness - 1)) * saturation;
+        var x = c * (1 - Math.Abs(h % 2 - 1));
+        double r = 0, g = 0, b = 0;
+
+        if (h < 1) (r, g, b) = (c, x, 0);
+        else if (h < 2) (r, g, b) = (x, c, 0);
+        else if (h < 3) (r, g, b) = (0, c, x);
+        else if (h < 4) (r, g, b) = (0, x, c);
+        else if (h < 5) (r, g, b) = (x, 0, c);
+        else (r, g, b) = (c, 0, x);
+
+        var m = lightness - c / 2;
+        return System.Drawing.Color.FromArgb(
+            (int)Math.Round((r + m) * 255),
+            (int)Math.Round((g + m) * 255),
+            (int)Math.Round((b + m) * 255));
+    }
+}
