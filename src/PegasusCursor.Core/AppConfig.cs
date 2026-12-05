@@ -1,10 +1,10 @@
 using System.Drawing;
 using System.Globalization;
 
-namespace PegasusCursor;
+namespace PegasusCursor.Core;
 
-/// <summary>Preferencias do Pegasus Cursor. Persistidas em %APPDATA%\PegasusCursor\config.json.</summary>
-internal sealed class AppConfig
+/// <summary>Preferencias compartilhadas entre o app do Windows e o app do Linux.</summary>
+public sealed class AppConfig
 {
     public const string DefaultColor = "#e6edf3";
 
@@ -18,7 +18,7 @@ internal sealed class AppConfig
     /// <summary>Graus de matiz por segundo. O EasyWork usa 30.</summary>
     public int RainbowSpeed { get; set; } = 30;
 
-    public bool StartWithWindows { get; set; }
+    public bool StartWithSystem { get; set; }
 
     public bool RestoreOnExit { get; set; } = true;
 
@@ -31,11 +31,11 @@ internal sealed class AppConfig
     }
 
     public static Color ParseColor(string? value) =>
-        TryParseColor(value, out var color) ? color : ColorTranslator.FromHtml(DefaultColor);
+        TryParseColor(value, out var color) ? color : System.Drawing.Color.FromArgb(0xe6, 0xed, 0xf3);
 
     public static bool TryParseColor(string? value, out Color color)
     {
-        color = ColorTranslator.FromHtml(DefaultColor);
+        color = System.Drawing.Color.FromArgb(0xe6, 0xed, 0xf3);
         if (string.IsNullOrWhiteSpace(value)) return false;
 
         var text = value.Trim();

@@ -22,4 +22,8 @@
     <EmbeddedResource Include="Resources\pegasus.png" LogicalName="PegasusCursor.pegasus.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\PegasusCursor.Core\PegasusCursor.Core.csproj" />
+  </ItemGroup>
+
 </Project>

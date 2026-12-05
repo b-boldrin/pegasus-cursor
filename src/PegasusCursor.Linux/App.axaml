@@ -1,0 +1,18 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PegasusCursor.Linux.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <Color x:Key="SystemAccentColor">#58a6ff</Color>
+    <Color x:Key="SystemAccentColorDark1">#4b90e0</Color>
+    <Color x:Key="SystemAccentColorDark2">#3f7dc4</Color>
+    <Color x:Key="SystemAccentColorDark3">#356aa8</Color>
+    <Color x:Key="SystemAccentColorLight1">#7ab8ff</Color>
+    <Color x:Key="SystemAccentColorLight2">#9cc8ff</Color>
+    <Color x:Key="SystemAccentColorLight3">#bed9ff</Color>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+  </Application.Styles>
+</Application>

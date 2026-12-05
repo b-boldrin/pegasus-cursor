@@ -1,13 +1,18 @@
 name: build
 
 on:
-  push:
-    branches: ['**']
   pull_request:
 
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            project: src/PegasusCursor/PegasusCursor.csproj
+          - os: ubuntu-latest
+            project: src/PegasusCursor.Linux/PegasusCursor.Linux.csproj
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -16,4 +21,4 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Build
-        run: dotnet build src/PegasusCursor/PegasusCursor.csproj -c Release
+        run: dotnet build "${{ matrix.project }}" -c Release

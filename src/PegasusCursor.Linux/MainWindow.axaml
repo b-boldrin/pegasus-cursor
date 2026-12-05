@@ -1,0 +1,152 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PegasusCursor.Linux.MainWindow"
+        Title="Pegasus Cursor"
+        Width="452"
+        Height="710"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#0d1117"
+        Foreground="#e6edf3"
+        FontSize="13">
+
+  <Window.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="#161b22" />
+      <Setter Property="BorderBrush" Value="#21262d" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="#8b949e" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="#0d1117" />
+      <Setter Property="BorderBrush" Value="#30363d" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Foreground" Value="#e6edf3" />
+    </Style>
+
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1f242c" />
+      <Setter Property="BorderBrush" Value="#30363d" />
+    </Style>
+
+    <Style Selector="Button.ghost.danger">
+      <Setter Property="Foreground" Value="#f85149" />
+    </Style>
+
+    <Style Selector="TextBox.hex">
+      <Setter Property="Width" Value="112" />
+      <Setter Property="Background" Value="#0d1117" />
+      <Setter Property="BorderBrush" Value="#30363d" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Foreground" Value="#e6edf3" />
+    </Style>
+  </Window.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="20,20,20,16">
+      <Grid ColumnDefinitions="76,*" Margin="0,0,0,12">
+        <Border Width="72" Height="72" CornerRadius="18" Background="#161b22"
+                BorderBrush="#21262d" BorderThickness="1" VerticalAlignment="Top">
+          <Image x:Name="PreviewImage" Width="54" Height="54" Stretch="Uniform" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="3">
+          <TextBlock Text="Pegasus Cursor" Classes="title" />
+          <TextBlock Text="O cursor do EasyWork, agora no Linux." Classes="muted" />
+          <Border Background="#161b22" BorderBrush="#21262d" BorderThickness="1"
+                  CornerRadius="12" Padding="10,3" HorizontalAlignment="Left" Margin="0,4,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#8b949e" VerticalAlignment="Center" />
+              <TextBlock x:Name="StatusText" Text="Desligado" FontSize="11" FontWeight="SemiBold"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="Aplicar o cursor do Pegasus" Classes="section" />
+            <TextBlock Text="Troca o tema de cursor do seu desktop inteiro." Classes="muted" />
+          </StackPanel>
+          <ToggleSwitch x:Name="EnabledToggle" Grid.Column="1" OnContent="" OffContent=""
+                        VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel>
+          <TextBlock Text="Cor" Classes="section" />
+          <TextBlock Text="Escolha uma cor ou digite o hexadecimal." Classes="muted" Margin="0,2,0,10" />
+          <WrapPanel x:Name="SwatchesPanel" Margin="0,0,0,10" />
+          <Grid ColumnDefinitions="Auto,Auto">
+            <TextBox x:Name="HexBox" Classes="hex" Watermark="#e6edf3" />
+            <Button x:Name="ApplyColorButton" Grid.Column="1" Classes="ghost" Content="Aplicar cor"
+                    Margin="8,0,0,0" />
+          </Grid>
+          <TextBlock x:Name="ColorErrorText" Classes="muted" Foreground="#f85149" IsVisible="False"
+                     Margin="0,6,0,0" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Rainbow Mode" Classes="section" />
+          <TextBlock Text="O tema de cursor do Linux é estático; o Rainbow ao vivo fica só no Windows."
+                     Classes="muted" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock Text="Iniciar com o sistema" Classes="section" />
+              <TextBlock Text="Reaplica o tema quando você entra no desktop." Classes="muted" />
+            </StackPanel>
+            <ToggleSwitch x:Name="AutostartToggle" Grid.Column="1" OnContent="" OffContent=""
+                          VerticalAlignment="Center" />
+          </Grid>
+          <Border Height="1" Background="#21262d" />
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock Text="Restaurar ao sair" Classes="section" />
+              <TextBlock Text="Volta ao tema anterior quando o app fecha." Classes="muted" />
+            </StackPanel>
+            <ToggleSwitch x:Name="RestoreToggle" Grid.Column="1" OnContent="" OffContent=""
+                          VerticalAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <TextBlock x:Name="MessageText" Classes="muted" Margin="2,0,2,10" IsVisible="False" />
+
+      <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+        <Button x:Name="RestoreButton" Classes="ghost" Content="Restaurar tema anterior" />
+        <Button x:Name="QuitButton" Grid.Column="1" Classes="ghost danger" Content="Sair" />
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

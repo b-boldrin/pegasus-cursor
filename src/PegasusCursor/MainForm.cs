@@ -1,4 +1,5 @@
 using System.Drawing;
+using PegasusCursor.Core;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using PegasusCursor.Ui;
@@ -134,7 +135,7 @@ internal sealed class MainForm : Form
         _config.Enabled = config.Enabled;
         _config.Rainbow = config.Rainbow;
         _config.RainbowSpeed = config.RainbowSpeed;
-        _config.StartWithWindows = config.StartWithWindows;
+        _config.StartWithSystem = config.StartWithSystem;
         _config.RestoreOnExit = config.RestoreOnExit;
         ApplyToUi();
     }
@@ -166,8 +167,8 @@ internal sealed class MainForm : Form
         _startWithWindows.CheckedChanged += (_, _) =>
         {
             if (_syncing) return;
-            _config.StartWithWindows = _startWithWindows.Checked;
-            Autostart.SetEnabled(_config.StartWithWindows);
+            _config.StartWithSystem = _startWithWindows.Checked;
+            Autostart.SetEnabled(_config.StartWithSystem);
             Commit();
         };
 
@@ -231,7 +232,7 @@ internal sealed class MainForm : Form
         _syncing = true;
         _enabled.Checked = _config.Enabled;
         _rainbow.Checked = _config.Rainbow;
-        _startWithWindows.Checked = _config.StartWithWindows;
+        _startWithWindows.Checked = _config.StartWithSystem;
         _restoreOnExit.Checked = _config.RestoreOnExit;
         _speed.Value = _config.RainbowSpeed;
         _hex.Value = _config.Color;

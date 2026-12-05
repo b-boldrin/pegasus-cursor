@@ -1,4 +1,5 @@
 using System.Drawing;
+using PegasusCursor.Core;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using PegasusCursor.Ui;
@@ -63,7 +64,7 @@ internal sealed class TrayApp : ApplicationContext
         };
         _tray.DoubleClick += (_, _) => ShowConfig();
 
-        Autostart.SetEnabled(_config.StartWithWindows);
+        Autostart.SetEnabled(_config.StartWithSystem);
         _engine.Update(_config, restartHue: true);
         UpdateTrayVisuals();
 

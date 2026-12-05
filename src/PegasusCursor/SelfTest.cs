@@ -1,4 +1,5 @@
 using System.Drawing;
+using PegasusCursor.Core;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 

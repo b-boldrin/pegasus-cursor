@@ -1,4 +1,5 @@
 using System.Drawing;
+using PegasusCursor.Core;
 
 namespace PegasusCursor;
 

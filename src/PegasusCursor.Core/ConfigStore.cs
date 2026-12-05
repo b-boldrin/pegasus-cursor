@@ -1,8 +1,8 @@
 using System.Text.Json;
 
-namespace PegasusCursor;
+namespace PegasusCursor.Core;
 
-internal static class ConfigStore
+public static class ConfigStore
 {
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -11,6 +11,7 @@ internal static class ConfigStore
         WriteIndented = true,
     };
 
+    /// <summary>%APPDATA%\PegasusCursor no Windows, ~/.config/PegasusCursor no Linux.</summary>
     public static string Directory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PegasusCursor");
 
@@ -51,6 +52,34 @@ internal static class ConfigStore
         catch
         {
             // Sem permissao de escrita: o app continua com a configuracao em memoria.
+        }
+    }
+
+    /// <summary>JSON no mesmo formato do config.json, para arquivos auxiliares.</summary>
+    public static T? LoadAux<T>(string path) where T : class
+    {
+        try
+        {
+            return File.Exists(path)
+                ? JsonSerializer.Deserialize<T>(File.ReadAllText(path), Options)
+                : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static void SaveAux<T>(string path, T value)
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, JsonSerializer.Serialize(value, Options));
+        }
+        catch
+        {
+            // Estado auxiliar e opcional.
         }
     }
 }
