@@ -11,7 +11,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\pegasus.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Authors>b-boldrin</Authors>
     <Product>Pegasus Cursor</Product>
     <Description>O cursor do Pegasus para todo o Windows.</Description>
@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\pegasus.png" LogicalName="PegasusCursor.pegasus.png" />
+    <EmbeddedResource Include="..\..\assets\pegasus-hand.png" LogicalName="PegasusCursor.pegasus-hand.png" />
   </ItemGroup>
 
   <ItemGroup>

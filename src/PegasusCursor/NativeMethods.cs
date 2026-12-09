@@ -12,6 +12,7 @@ namespace PegasusCursor;
 internal static class NativeMethods
 {
     public const uint OcrNormal = 32512;
+    public const uint OcrHand = 32649;
     public const uint SpiSetCursors = 0x0057;
     public const uint SpifSendChange = 0x02;
     public const int SmCxCursor = 13;
@@ -184,6 +185,9 @@ internal static class NativeMethods
 
     /// <summary>Troca a seta do sistema. Em caso de sucesso o handle e consumido pela API.</summary>
     public static bool ApplyCursor(IntPtr icon) => SetSystemCursor(icon, OcrNormal);
+
+    /// <summary>Troca a mão (cursor de link). Em caso de sucesso o handle e consumido pela API.</summary>
+    public static bool ApplyHandCursor(IntPtr icon) => SetSystemCursor(icon, OcrHand);
 
     /// <summary>Recarrega o esquema de cursores atual do Windows.</summary>
     public static bool RestoreSystemCursors() =>

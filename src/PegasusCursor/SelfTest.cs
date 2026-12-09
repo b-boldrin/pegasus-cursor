@@ -34,13 +34,22 @@ internal static class SelfTest
         try
         {
             using var art = PegasusArt.Load();
-            report.Add($"arte: {art.Width}x{art.Height}");
+            using var handArt = PegasusArt.LoadHand();
+            report.Add($"arte: {art.Width}x{art.Height}, mao: {handArt.Width}x{handArt.Height}");
 
-            using var bitmap = PegasusArt.Render(art, Color.FromArgb(0x58, 0xa6, 0xff), 32);
+            var tint = Color.FromArgb(0x58, 0xa6, 0xff);
+            using var bitmap = PegasusArt.Render(art, tint, 32);
+            using var handBitmap = PegasusArt.Render(handArt, tint, 32);
             report.Add($"render: {bitmap.Width}x{bitmap.Height}");
 
-            var tinted = ContainsTint(bitmap, Color.FromArgb(0x58, 0xa6, 0xff));
+            var tinted = ContainsTint(bitmap, tint) && ContainsTint(handBitmap, tint);
             report.Add($"cor aplicada: {tinted}");
+
+            var handHotspot = handBitmap.GetPixel(
+                ArtMetrics.Scale(ArtMetrics.HandHotspotX, 32),
+                ArtMetrics.Scale(ArtMetrics.HandHotspotY, 32));
+            var handHotspotInk = handHotspot.A > 0;
+            report.Add($"hotspot da mao com tinta: {handHotspotInk}");
 
             // Em CI/sessao sem desktop interativo nao existe cursor de sistema para
             // trocar; nesse caso o teste valida so a arte e a renderizacao.
@@ -48,11 +57,15 @@ internal static class SelfTest
             report.Add($"desktop interativo: {interactive}");
 
             var applied = false;
+            var handApplied = false;
             var restored = true;
 
             if (interactive)
             {
-                var cursor = NativeMethods.CreateCursorHandle(bitmap, 3, 3);
+                var cursor = NativeMethods.CreateCursorHandle(
+                    bitmap,
+                    ArtMetrics.Scale(ArtMetrics.ArrowHotspotX, 32),
+                    ArtMetrics.Scale(ArtMetrics.ArrowHotspotY, 32));
                 report.Add($"hicon: 0x{cursor.ToInt64():X}");
 
                 if (cursor == IntPtr.Zero) return 11;
@@ -67,12 +80,32 @@ internal static class SelfTest
                     if (!applied) NativeMethods.DestroyIcon(cursor);
                 }
 
+                var handCursor = NativeMethods.CreateCursorHandle(
+                    handBitmap,
+                    ArtMetrics.Scale(ArtMetrics.HandHotspotX, 32),
+                    ArtMetrics.Scale(ArtMetrics.HandHotspotY, 32));
+                report.Add($"hicon mao: 0x{handCursor.ToInt64():X}");
+
+                if (handCursor == IntPtr.Zero) return 11;
+
+                try
+                {
+                    handApplied = NativeMethods.ApplyHandCursor(handCursor);
+                    report.Add($"set-hand-cursor: {handApplied}");
+                }
+                finally
+                {
+                    if (!handApplied) NativeMethods.DestroyIcon(handCursor);
+                }
+
                 restored = NativeMethods.RestoreSystemCursors();
                 report.Add($"restore: {restored}");
             }
 
             File.WriteAllLines(log, report);
-            return tinted && (!interactive || (applied && restored)) ? 0 : 11;
+            return tinted && handHotspotInk && (!interactive || (applied && handApplied && restored))
+                ? 0
+                : 11;
         }
         catch (Exception ex)
         {
@@ -117,11 +150,15 @@ internal static class SelfTest
         string? output = null;
         var color = Color.White;
         var size = 64;
+        var hand = false;
 
         for (var i = 1; i < args.Length; i++)
         {
             switch (args[i])
             {
+                case "--hand":
+                    hand = true;
+                    break;
                 case "--color":
                     if (i + 1 < args.Length) color = AppConfig.ParseColor(args[++i]);
                     break;
@@ -139,7 +176,7 @@ internal static class SelfTest
 
         if (output is null) return 2;
 
-        using var art = PegasusArt.Load();
+        using var art = hand ? PegasusArt.LoadHand() : PegasusArt.Load();
         using var bitmap = PegasusArt.Render(art, color, size);
         bitmap.Save(Path.GetFullPath(output), ImageFormat.Png);
         return 0;

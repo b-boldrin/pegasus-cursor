@@ -10,14 +10,17 @@
 
 <p align="center">
   <img src="assets/screenshot.png" width="380" alt="Janela de configuracao no Windows">
-  <img src="assets/screenshot-linux.png" width="380" alt="Janela de configuracao no Linux">
 </p>
+
+<p align="center"><sub>Screenshot da v1.0.1. A v1.1.0 adiciona o cursor de link
+e o Rainbow animado no Linux.</sub></p>
 
 ## O que e
 
 Deixa a seta do sistema com a asa do Pegasus em qualquer programa. Tem uma
-janela de configuracao para escolher a cor, ligar o **Rainbow Mode** (no
-Windows) e manter o cursor ativo entre sessoes.
+janela de configuracao para escolher a cor, ligar o **Rainbow Mode** e manter o
+cursor ativo entre sessoes. A seta e o cursor de link (a mao) podem ser
+personalizados.
 
 Nao e um mouse virtual nem um overlay por cima da tela: o programa troca o
 cursor de seta do sistema, do jeito que os apps de cursor personalizado fazem.
@@ -25,17 +28,18 @@ cursor de seta do sistema, do jeito que os apps de cursor personalizado fazem.
 - **Windows**: app de bandeja que aplica o cursor o tempo todo e anima o
   Rainbow em tempo real.
 - **Linux**: instala um tema Xcursor colorido, aplica no desktop e deixa o tema
-  valendo mesmo depois de fechar a janela. O tema de cursor do Linux e estatico,
-  entao o Rainbow ao vivo fica so no Windows.
+  valendo mesmo depois de fechar a janela. O Rainbow e gravado como frames
+  animados no proprio tema Xcursor, entao continua girando sem o app aberto.
 
 ## Recursos
 
 | Recurso | Windows | Linux |
 | --- | --- | --- |
 | Cursor do Pegasus na seta do sistema | Sim | Sim |
+| Cursor de link (mao alada) | Sim | Sim |
 | Cor solida escolhida no app | Sim | Sim |
-| Rainbow Mode ao vivo | Sim | Nao (Xcursor e estatico) |
-| Preview na janela | Sim | Sim |
+| Rainbow Mode ao vivo | Sim | Sim (animado no tema Xcursor) |
+| Preview na janela | Sim | Sim (com Rainbow) |
 | Iniciar com o sistema | Sim (registro do Windows) | Sim (autostart `.desktop`) |
 | Restaurar o cursor anterior ao sair | Sim | Sim |
 | Bandeja do sistema | Sim | Nao precisa |
@@ -57,13 +61,14 @@ use _Mais informacoes_ e _Executar assim mesmo_.
 1. Abra o `PegasusCursor.exe`. Ele vai direto para a bandeja, perto do relogio.
 2. De dois cliques no icone (ou use o menu com o botao direito) para abrir as
    configuracoes.
-3. Escolha a cor, o Rainbow Mode e a velocidade. Tudo aplica na hora.
+3. Escolha a cor, o Rainbow Mode, a velocidade e se o cursor de link usa a mao
+   alada. Tudo aplica na hora.
 
 | Acao | Resultado |
 | --- | --- |
 | Fechar a janela (X) | Continua rodando na bandeja |
 | Duplo clique no icone | Abre as configuracoes |
-| Menu da bandeja | Ativar, Rainbow Mode, configuracoes, restaurar, sair |
+| Menu da bandeja | Ativar, Rainbow Mode, cursor de link, configuracoes, restaurar, sair |
 | `Sair` | Encerra e restaura o cursor (se a opcao estiver ligada) |
 
 Abrir o `.exe` de novo nao cria uma segunda copia: so traz a janela da
@@ -74,10 +79,18 @@ instancia que ja esta rodando. Para encerrar pela linha de comando, use
 
 1. Extraia o binario e execute `./PegasusCursor`.
 2. Escolha a cor e deixe "Aplicar o cursor do Pegasus" ligado.
-3. Se quiser, ligue "Iniciar com o sistema" para reaplicar o tema a cada login.
+3. O Rainbow Mode ja vem ligado; ajuste a velocidade ou desligue se quiser, e
+   escolha se o cursor de link usa a mao alada.
+4. Ligue "Iniciar com o sistema" para reaplicar o tema a cada login.
 
 Nao precisa deixar o app aberto: o tema fica instalado no desktop. Fechar a
 janela nao desliga o cursor (a menos que "Restaurar ao sair" esteja ligado).
+
+O Rainbow no Linux e gerado como um ciclo de frames dentro do tema Xcursor
+(60 frames por tamanho, com delay calculado pela velocidade em graus/s). Ele
+continua girando depois de fechar o app. O GNOME (Mutter) e o KDE Plasma
+respeitam a animacao; ambientes que carregam apenas o primeiro frame mostram a
+primeira cor do ciclo.
 
 O app instala o tema em `~/.local/share/icons/PegasusCursor-1` e
 `PegasusCursor-2` (dois nomes alternados para forcar o desktop a recarregar
@@ -92,11 +105,14 @@ quando a cor muda) e troca o tema ativo por um destes caminhos:
 | XFCE | `xfconf-query` em `/Gtk/CursorThemeName` |
 
 Se o seu desktop nao aplicar automaticamente, abra as configuracoes de cursor
-do sistema e escolha `PegasusCursor-1`. O tema ja esta instalado.
+do sistema e escolha `PegasusCursor-1` ou `PegasusCursor-2` (o mais recente).
+O tema ja esta instalado.
 
 Funciona em X11 e em Wayland (pelo XWayland, no caso do app). Os cursores
-herdam o tema anterior, entao texto, mao e redimensionamento continuam
-nativos. Em Flatpak/Snap, o tema do sistema pode nao ser lido dependendo do
+herdam o tema anterior, entao texto e redimensionamento continuam nativos. O
+cursor de link usa `pointer` e os aliases `hand`, `hand2` e `pointing_hand`,
+que os toolkits procuram. O `hand1` fica intocado para nao trocar o cursor de
+agarrar. Em Flatpak/Snap, o tema do sistema pode nao ser lido dependendo do
 sandbox.
 
 ### Linha de comando (Linux)
@@ -111,7 +127,10 @@ sandbox.
 # gera um tema Xcursor avulso, sem aplicar
 ./PegasusCursor --generate-theme /tmp/pegasus --color "#58a6ff"
 
-# valida o formato Xcursor gerado
+# gera um tema com Rainbow animado e sem o cursor de link
+./PegasusCursor --generate-theme /tmp/pegasus --rainbow --speed 30 --no-hand
+
+# valida os temas estatico e animado gerados
 ./PegasusCursor --self-test
 ```
 
@@ -126,26 +145,30 @@ Linux: `~/.config/PegasusCursor/config.json`
   "color": "#e6edf3",
   "rainbow": true,
   "rainbowSpeed": 30,
+  "pointerEnabled": true,
   "startWithSystem": false,
   "restoreOnExit": true
 }
 ```
 
-O `enabled` e a cor sao compartilhados pelo app de cada plataforma. No Linux,
-`rainbow` e ignorado e `restoreOnExit` comeca desligado para o tema continuar
-valendo depois de fechar.
+O `enabled`, a cor, o `rainbow`, a velocidade e o `pointerEnabled` sao
+compartilhados pelo app de cada plataforma. No Linux, `restoreOnExit` comeca
+desligado para o tema continuar valendo depois de fechar. `pointerEnabled`
+liga ou desliga a mao alada no hover de links.
 
 ## Como funciona
 
 **Windows**
 
-- A arte é um PNG 64x64 com a asa do Pegasus.
+- As artes sao PNGs 64x64 com a asa e com a mao do Pegasus.
 - O app desenha a arte no tamanho do cursor do sistema e pinta somente os
   pixels opacos com a cor escolhida (o mesmo efeito do `source-in` do canvas).
-- O hot spot fica em `(3, 3)`, proporcional ao original de 32 px.
-- A seta do sistema é trocada com `SetSystemCursor(OCR_NORMAL)`.
-- O Rainbow usa passo de 150 ms, 30 graus por segundo, HSL com saturação 90% e
-  luminosidade 62%.
+- O hot spot da asa fica em `(3, 3)`, proporcional ao original de 32 px; o da
+  mao fica na ponta do dedo indicador.
+- A seta e o cursor de link sao trocados com `SetSystemCursor(OCR_NORMAL)` e
+  `SetSystemCursor(OCR_HAND)`.
+- O Rainbow usa passo de 150 ms e velocidade configuravel (padrao 30 graus/s),
+  HSL com saturação 90% e luminosidade 62%.
 - Ao sair, `SystemParametersInfo(SPI_SETCURSORS)` recarrega o esquema de
   cursores do Windows.
 
@@ -153,8 +176,13 @@ valendo depois de fechar.
 
 - Gera um tema Xcursor com imagens de 24, 32, 48 e 64 px, ARGB
   premultiplicado e hot spot proporcional.
+- No Rainbow, grava 60 frames por tamanho com hue distribuido em 360 graus e
+  delay derivado da velocidade (`360000 / (velocidade * 60)` ms, limitado a
+  25..1200 ms para cobrir 5..240 graus/s).
 - Instala `cursors/left_ptr` (e os aliases `default`, `arrow`,
-  `top_left_arrow`) com `Inherits=<tema anterior>`.
+  `top_left_arrow`) e, com o cursor de link ligado, `cursors/pointer` (e os
+  aliases `hand`, `hand2`, `pointing_hand`), com
+  `Inherits=<tema anterior>`.
 - Troca o tema pelo comando do desktop. O tema anterior fica salvo em
   `~/.config/PegasusCursor/linux-state.json` para o botao "Restaurar".
 - Alterna entre `PegasusCursor-1` e `PegasusCursor-2` para forcar o recarregamento
@@ -163,8 +191,9 @@ valendo depois de fechar.
 ## Limitacoes
 
 - Windows 10/11 e Linux (X11 ou Wayland). macOS nao e suportado.
-- No Linux o tema de cursor e estatico: o Rainbow ao vivo e exclusivo do
-  Windows.
+- No Linux o Rainbow depende do ambiente carregar os frames animados do
+  Xcursor. GNOME e KDE Plasma fazem isso; ambientes que usam apenas o primeiro
+  frame mostram a primeira cor do ciclo.
 - A tela de login, o UAC e jogos em fullscreen exclusivo usam o cursor padrao.
 - Alguns desktops so recarregam o tema depois de sair e entrar de novo; nesse
   caso o app avisa e o tema pode ser selecionado manualmente.
@@ -215,8 +244,9 @@ src/
   PegasusCursor.Core/      configuracao, cores e HSL compartilhados
   PegasusCursor/           app do Windows (WinForms + bandeja)
   PegasusCursor.Linux/     app do Linux (Avalonia + Xcursor)
-assets/                    arte, icones e screenshots
+assets/                    arte (asa e mao), icones e screenshots
 tools/make_icon.py         gera o .ico a partir da arte (requer Pillow)
+tools/make_hand.py         gera a arte da mão a partir da fonte (requer Pillow)
 .github/workflows/         build e releases automaticas
 ```
 

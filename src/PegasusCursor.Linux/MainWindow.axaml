@@ -3,7 +3,7 @@
         x:Class="PegasusCursor.Linux.MainWindow"
         Title="Pegasus Cursor"
         Width="452"
-        Height="710"
+        Height="800"
         CanResize="False"
         WindowStartupLocation="CenterScreen"
         Background="#0d1117"
@@ -113,10 +113,42 @@
 
       <Border Classes="card">
         <StackPanel Spacing="4">
-          <TextBlock Text="Rainbow Mode" Classes="section" />
-          <TextBlock Text="O tema de cursor do Linux é estático; o Rainbow ao vivo fica só no Windows."
-                     Classes="muted" />
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock Text="Rainbow Mode" Classes="section" />
+              <TextBlock Text="A cor gira pelo espectro dentro do próprio tema Xcursor."
+                         Classes="muted" />
+            </StackPanel>
+            <ToggleSwitch x:Name="RainbowToggle" Grid.Column="1" OnContent="" OffContent=""
+                          VerticalAlignment="Center" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+            <TextBlock Text="Velocidade" Classes="muted" VerticalAlignment="Center"
+                       Margin="0,0,12,0" />
+            <Slider x:Name="SpeedSlider" Grid.Column="1" Minimum="5" Maximum="240"
+                    TickFrequency="5" SmallChange="5" LargeChange="15"
+                    VerticalAlignment="Center" />
+            <TextBlock x:Name="SpeedValueText" Grid.Column="2" Text="30 graus/s"
+                       Classes="muted" VerticalAlignment="Center" Margin="12,0,0,0"
+                       MinWidth="76" TextAlignment="Right" />
+          </Grid>
         </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Width="38" Height="38" CornerRadius="9" Background="#0d1117"
+                  BorderBrush="#21262d" BorderThickness="1" VerticalAlignment="Center">
+            <Image x:Name="HandPreviewImage" Width="30" Height="30" Stretch="Uniform" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="12,0,12,0" Spacing="3" VerticalAlignment="Center">
+            <TextBlock Text="Cursor de link (mão)" Classes="section" />
+            <TextBlock Text="Usa a mão alada quando o mouse passa sobre links."
+                       Classes="muted" />
+          </StackPanel>
+          <ToggleSwitch x:Name="PointerToggle" Grid.Column="2" OnContent="" OffContent=""
+                        VerticalAlignment="Center" />
+        </Grid>
       </Border>
 
       <Border Classes="card">

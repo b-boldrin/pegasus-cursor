@@ -10,12 +10,14 @@ namespace PegasusCursor;
 internal sealed class TrayApp : ApplicationContext
 {
     private readonly Bitmap _art;
+    private readonly Bitmap _handArt;
     private readonly CursorEngine _engine;
     private readonly NotifyIcon _tray;
     private readonly ContextMenuStrip _menu;
     private readonly Control _dispatcher;
     private readonly ToolStripMenuItem _enableItem;
     private readonly ToolStripMenuItem _rainbowItem;
+    private readonly ToolStripMenuItem _pointerItem;
 
     private AppConfig _config;
     private MainForm? _form;
@@ -26,7 +28,8 @@ internal sealed class TrayApp : ApplicationContext
     {
         _config = ConfigStore.Load();
         _art = PegasusArt.Load();
-        _engine = new CursorEngine(_art);
+        _handArt = PegasusArt.LoadHand();
+        _engine = new CursorEngine(_art, _handArt);
 
         // Control sem janela visivel: permite voltar para a thread da UI a partir
         // do menu, do IPC e dos eventos do Windows.
@@ -48,9 +51,12 @@ internal sealed class TrayApp : ApplicationContext
         _enableItem.Checked = _config.Enabled;
         _rainbowItem = Item("Rainbow Mode", ToggleRainbow);
         _rainbowItem.Checked = _config.Rainbow;
+        _pointerItem = Item("Cursor de link (mão)", TogglePointer);
+        _pointerItem.Checked = _config.PointerEnabled;
 
         _menu.Items.Add(_enableItem);
         _menu.Items.Add(_rainbowItem);
+        _menu.Items.Add(_pointerItem);
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(Item("Configurações...", ShowConfig));
         _menu.Items.Add(Item("Restaurar cursor do sistema", DisableCursor));
@@ -81,7 +87,7 @@ internal sealed class TrayApp : ApplicationContext
 
             if (_form is null || _form.IsDisposed)
             {
-                _form = new MainForm(_config, _engine, _art);
+                _form = new MainForm(_config, _engine, _art, _handArt);
                 _form.ConfigChanged += OnConfigChanged;
                 _form.QuitRequested += (_, _) => Quit();
             }
@@ -133,6 +139,13 @@ internal sealed class TrayApp : ApplicationContext
         _form?.SyncFrom(_config);
     }
 
+    private void TogglePointer()
+    {
+        _config.PointerEnabled = !_config.PointerEnabled;
+        Persist();
+        _form?.SyncFrom(_config);
+    }
+
     private void DisableCursor()
     {
         if (!_config.Enabled) return;
@@ -170,6 +183,7 @@ internal sealed class TrayApp : ApplicationContext
 
         _enableItem.Checked = _config.Enabled;
         _rainbowItem.Checked = _config.Rainbow;
+        _pointerItem.Checked = _config.PointerEnabled;
     }
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Reapply();
@@ -232,6 +246,8 @@ internal sealed class TrayApp : ApplicationContext
             _form?.Dispose();
             _engine.Dispose();
             _dispatcher.Dispose();
+            _art.Dispose();
+            _handArt.Dispose();
         }
 
         base.Dispose(disposing);

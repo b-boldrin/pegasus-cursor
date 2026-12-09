@@ -9,12 +9,18 @@ namespace PegasusCursor;
 /// <summary>Carrega a arte do Pegasus e gera as versões coloridas.</summary>
 internal static class PegasusArt
 {
-    private const string ResourceName = "PegasusCursor.pegasus.png";
+    private const string ArrowResourceName = "PegasusCursor.pegasus.png";
+    private const string HandResourceName = "PegasusCursor.pegasus-hand.png";
 
-    public static Bitmap Load()
+    public static Bitmap Load() => LoadResource(ArrowResourceName, "Pegasus");
+
+    /// <summary>Arte da mão usada no cursor de link (pointer/hand).</summary>
+    public static Bitmap LoadHand() => LoadResource(HandResourceName, "mão");
+
+    private static Bitmap LoadResource(string resourceName, string label)
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName)
-                           ?? throw new InvalidOperationException("Arte do Pegasus nao encontrada no executavel.");
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)
+                           ?? throw new InvalidOperationException($"Arte do {label} nao encontrada no executavel.");
 
         using var raw = new Bitmap(stream);
         var copy = new Bitmap(raw.Width, raw.Height, PixelFormat.Format32bppArgb);

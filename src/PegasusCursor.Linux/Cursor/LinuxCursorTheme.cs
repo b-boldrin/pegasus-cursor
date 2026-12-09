@@ -12,11 +12,6 @@ internal sealed class LinuxCursorTheme
 {
     public sealed record Outcome(bool Installed, bool Applied, string ThemeName, string Message);
 
-    public LinuxCursorTheme(AppConfig config)
-    {
-        _ = config;
-    }
-
     public static string DataHome
     {
         get
@@ -31,12 +26,14 @@ internal sealed class LinuxCursorTheme
 
     public static string StatePath => Path.Combine(ConfigStore.Directory, "linux-state.json");
 
-    public Outcome Apply(Color color)
+    public Outcome Apply(AppConfig config)
     {
         if (!LinuxDesktop.IsLinux)
         {
             return new Outcome(false, false, string.Empty, "A troca de tema so funciona no Linux.");
         }
+
+        Color color = AppConfig.ParseColor(config.Color);
 
         var state = ConfigStore.LoadAux<LinuxState>(StatePath) ?? new LinuxState();
         var current = LinuxDesktop.GetCurrentTheme();
@@ -57,7 +54,24 @@ internal sealed class LinuxCursorTheme
         var directory = Path.Combine(IconsDirectory, name);
 
         var art = PegasusImage.LoadArt();
-        ThemeWriter.Write(directory, art, color, previous);
+        var hand = config.PointerEnabled ? PegasusImage.LoadHandArt() : null;
+        ThemeWriter.Write(
+            directory,
+            art,
+            hand,
+            color,
+            config.Rainbow,
+            config.RainbowSpeed,
+            previous);
+
+        if (!config.PointerEnabled)
+        {
+            // O slot inativo pode ter sido gravado com a mão; limpa os dois para
+            // que selecionar o outro tema manualmente não traga a mão de volta.
+            ThemeWriter.RemoveHand(Path.Combine(IconsDirectory, ThemeName(1)));
+            ThemeWriter.RemoveHand(Path.Combine(IconsDirectory, ThemeName(2)));
+        }
+
         ThemeWriter.CopyToLegacyPath(directory);
 
         var applied = LinuxDesktop.SetTheme(name);
@@ -72,8 +86,9 @@ internal sealed class LinuxCursorTheme
 
         ConfigStore.SaveAux(StatePath, state);
 
+        var mode = config.Rainbow ? " com Rainbow" : string.Empty;
         return applied
-            ? new Outcome(true, true, name, $"Tema {name} aplicado.")
+            ? new Outcome(true, true, name, $"Tema {name}{mode} aplicado.")
             : new Outcome(
                 true,
                 false,

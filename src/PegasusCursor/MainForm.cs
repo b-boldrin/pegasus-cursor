@@ -20,9 +20,11 @@ internal sealed class MainForm : Form
     private readonly List<ColorSwatch> _swatches = new();
 
     private readonly PreviewBox _preview;
+    private readonly PreviewBox _handPreview;
     private readonly StatusPill _status;
     private readonly ToggleSwitch _enabled;
     private readonly ToggleSwitch _rainbow;
+    private readonly ToggleSwitch _pointer;
     private readonly ToggleSwitch _startWithWindows;
     private readonly ToggleSwitch _restoreOnExit;
     private readonly SpeedSlider _speed;
@@ -40,6 +42,7 @@ internal sealed class MainForm : Form
     private readonly Label _colorHint;
     private readonly Label _rainbowTitle;
     private readonly Label _rainbowHint;
+    private readonly Label _pointerTitle;
     private readonly Label _speedCaption;
     private readonly Label _startTitle;
     private readonly Label _restoreTitle;
@@ -57,7 +60,7 @@ internal sealed class MainForm : Form
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool PreviewMode { get; set; }
 
-    public MainForm(AppConfig config, CursorEngine engine, Bitmap art)
+    public MainForm(AppConfig config, CursorEngine engine, Bitmap art, Bitmap handArt)
     {
         _config = config.Clone();
         _engine = engine;
@@ -85,9 +88,11 @@ internal sealed class MainForm : Form
         }
 
         _preview = new PreviewBox(art);
+        _handPreview = new PreviewBox(handArt);
         _status = new StatusPill();
         _enabled = new ToggleSwitch { Text = "Ativar Pegasus Cursor" };
         _rainbow = new ToggleSwitch { Text = "Rainbow Mode" };
+        _pointer = new ToggleSwitch { Text = "Cursor de link (mão)" };
         _startWithWindows = new ToggleSwitch { Text = "Iniciar com o Windows" };
         _restoreOnExit = new ToggleSwitch { Text = "Restaurar o cursor ao sair" };
         _speed = new SpeedSlider();
@@ -106,6 +111,7 @@ internal sealed class MainForm : Form
         _colorHint = MakeLabel("Usada quando o Rainbow Mode está desligado.", Theme.Small, Theme.Muted, Theme.Card);
         _rainbowTitle = MakeLabel("Rainbow Mode", Theme.Section, Theme.Text, Theme.Card);
         _rainbowHint = MakeLabel("A cor gira pelo espectro, em tempo real.", Theme.Small, Theme.Muted, Theme.Card);
+        _pointerTitle = MakeLabel("Cursor de link (mão)", Theme.Section, Theme.Text, Theme.Card);
         _speedCaption = MakeLabel("Velocidade", Theme.Small, Theme.Muted, Theme.Card);
         _startTitle = MakeLabel("Iniciar com o Windows", Theme.Section, Theme.Text, Theme.Card);
         _restoreTitle = MakeLabel("Restaurar o cursor ao sair", Theme.Section, Theme.Text, Theme.Card);
@@ -113,10 +119,12 @@ internal sealed class MainForm : Form
 
         Controls.AddRange(new Control[]
         {
-            _preview, _status, _enabled, _rainbow, _startWithWindows, _restoreOnExit,
+            _preview, _handPreview, _status, _enabled, _rainbow, _pointer,
+            _startWithWindows, _restoreOnExit,
             _speed, _speedValue, _hex, _choose, _restoreCursor, _quit,
             _title, _subtitle, _enabledTitle, _enabledHint, _colorTitle, _colorHint,
-            _rainbowTitle, _rainbowHint, _speedCaption, _startTitle, _restoreTitle, _footerHint,
+            _rainbowTitle, _rainbowHint, _pointerTitle,
+            _speedCaption, _startTitle, _restoreTitle, _footerHint,
         });
 
         for (var i = 0; i < Presets.Length; i++)
@@ -140,6 +148,7 @@ internal sealed class MainForm : Form
         _config.Enabled = config.Enabled;
         _config.Rainbow = config.Rainbow;
         _config.RainbowSpeed = config.RainbowSpeed;
+        _config.PointerEnabled = config.PointerEnabled;
         _config.StartWithSystem = config.StartWithSystem;
         _config.RestoreOnExit = config.RestoreOnExit;
         ApplyToUi();
@@ -165,6 +174,14 @@ internal sealed class MainForm : Form
         {
             if (_syncing) return;
             _config.Rainbow = _rainbow.Checked;
+            Commit();
+            RefreshDerived();
+        };
+
+        _pointer.CheckedChanged += (_, _) =>
+        {
+            if (_syncing) return;
+            _config.PointerEnabled = _pointer.Checked;
             Commit();
             RefreshDerived();
         };
@@ -237,6 +254,7 @@ internal sealed class MainForm : Form
         _syncing = true;
         _enabled.Checked = _config.Enabled;
         _rainbow.Checked = _config.Rainbow;
+        _pointer.Checked = _config.PointerEnabled;
         _startWithWindows.Checked = _config.StartWithSystem;
         _restoreOnExit.Checked = _config.RestoreOnExit;
         _speed.Value = _config.RainbowSpeed;
@@ -253,6 +271,8 @@ internal sealed class MainForm : Form
 
         _preview.Dim = !_config.Enabled;
         _preview.SetColor(live);
+        _handPreview.Dim = !_config.Enabled || !_config.PointerEnabled;
+        _handPreview.SetColor(live);
         _status.SetStatus(
             !_config.Enabled ? "Desligado" : _config.Rainbow ? "Ativo • Rainbow" : $"Ativo • {_config.Color}",
             dot);
@@ -269,6 +289,7 @@ internal sealed class MainForm : Form
     {
         if (!_config.Enabled || !_config.Rainbow) return;
         _preview.SetColor(_engine.CurrentColor);
+        _handPreview.SetColor(_engine.CurrentColor);
         _status.SetStatus("Ativo • Rainbow", _engine.CurrentColor);
     }
 
@@ -315,10 +336,13 @@ internal sealed class MainForm : Form
         _speed.Bounds = R(120, 424, 196, 24);
         _speedValue.Bounds = R(320, 428, 80, 18);
 
-        _startTitle.Bounds = R(36, 500, 300, 20);
-        _startWithWindows.Bounds = R(372, 509, 44, 24);
-        _restoreTitle.Bounds = R(36, 556, 300, 20);
-        _restoreOnExit.Bounds = R(372, 565, 44, 24);
+        _startTitle.Bounds = R(36, 492, 280, 20);
+        _startWithWindows.Bounds = R(372, 501, 44, 24);
+        _pointerTitle.Bounds = R(36, 528, 280, 20);
+        _handPreview.Bounds = R(320, 534, 32, 32);
+        _pointer.Bounds = R(372, 537, 44, 24);
+        _restoreTitle.Bounds = R(36, 564, 280, 20);
+        _restoreOnExit.Bounds = R(372, 573, 44, 24);
 
         _footerHint.Bounds = R(20, 612, 412, 18);
         _restoreCursor.Bounds = R(20, 636, 170, 34);
@@ -352,9 +376,6 @@ internal sealed class MainForm : Form
         }
 
         Theme.FillRounded(g, _avatar, S(18), Theme.Card, Theme.BorderSoft);
-
-        using var divider = new Pen(Theme.BorderSoft, 1f);
-        g.DrawLine(divider, S(36), S(548), S(396), S(548));
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)

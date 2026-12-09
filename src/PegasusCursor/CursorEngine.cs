@@ -9,24 +9,26 @@ namespace PegasusCursor;
 /// </summary>
 internal sealed class CursorEngine : IDisposable
 {
-    // Passo de 150 ms, 30 graus/s, matiz com saturação 90% e luminosidade 62%,
-    // hot spot em (3,3) de 32 px.
+    // Passo de 150 ms, 30 graus/s, matiz com saturação 90% e luminosidade 62%.
     private const int StepMs = 150;
-    private const double HotspotAt32 = 3;
 
-    private readonly Bitmap _art;
+    private readonly Bitmap _arrowArt;
+    private readonly Bitmap _handArt;
     private readonly System.Windows.Forms.Timer _timer;
     private AppConfig _config = new();
     private double _hue;
     private DateTime _lastTick = DateTime.UtcNow;
     private bool _applied;
+    private bool _handApplied;
+    private bool _pointerDisabledReset;
     private bool _disposed;
 
     public event EventHandler? Frame;
 
-    public CursorEngine(Bitmap art)
+    public CursorEngine(Bitmap arrowArt, Bitmap handArt)
     {
-        _art = art;
+        _arrowArt = arrowArt;
+        _handArt = handArt;
         _timer = new System.Windows.Forms.Timer { Interval = StepMs };
         _timer.Tick += (_, _) => AdvanceRainbow();
     }
@@ -83,18 +85,46 @@ internal sealed class CursorEngine : IDisposable
     {
         try
         {
-            var size = NativeMethods.CursorSize;
-            using var bitmap = PegasusArt.Render(_art, color, size);
-            var hotspot = (int)Math.Round(HotspotAt32 * size / 32.0);
-            var icon = NativeMethods.CreateCursorHandle(bitmap, hotspot, hotspot);
-
-            if (!NativeMethods.ApplyCursor(icon))
+            // Sem a mão, restaura o esquema antes de reaplicar a seta: o Windows
+            // não tem uma API para devolver só o cursor de link ao padrão. O
+            // reset inicial também limpa uma mão que tenha ficado de uma sessão
+            // anterior encerrada sem restaurar.
+            if (!_config.PointerEnabled)
             {
-                NativeMethods.DestroyIcon(icon);
-                return;
+                if (!_pointerDisabledReset && NativeMethods.RestoreSystemCursors())
+                {
+                    _applied = false;
+                    _handApplied = false;
+                    _pointerDisabledReset = true;
+                }
+            }
+            else
+            {
+                _pointerDisabledReset = false;
             }
 
-            _applied = true;
+            var size = NativeMethods.CursorSize;
+
+            using (var bitmap = PegasusArt.Render(_arrowArt, color, size))
+            {
+                var hotspot = ArtMetrics.Scale(ArtMetrics.ArrowHotspotX, size);
+                var icon = NativeMethods.CreateCursorHandle(bitmap, hotspot, hotspot);
+
+                if (NativeMethods.ApplyCursor(icon)) _applied = true;
+                else NativeMethods.DestroyIcon(icon);
+            }
+
+            if (_config.PointerEnabled)
+            {
+                using var bitmap = PegasusArt.Render(_handArt, color, size);
+                var hotspotX = ArtMetrics.Scale(ArtMetrics.HandHotspotX, size);
+                var hotspotY = ArtMetrics.Scale(ArtMetrics.HandHotspotY, size);
+                var icon = NativeMethods.CreateCursorHandle(bitmap, hotspotX, hotspotY);
+
+                if (NativeMethods.ApplyHandCursor(icon)) _handApplied = true;
+                else NativeMethods.DestroyIcon(icon);
+            }
+
             CurrentColor = color;
         }
         catch
@@ -111,10 +141,11 @@ internal sealed class CursorEngine : IDisposable
     public void Restore()
     {
         _timer.Stop();
-        if (!_applied) return;
+        if (!_applied && !_handApplied) return;
 
         NativeMethods.RestoreSystemCursors();
         _applied = false;
+        _handApplied = false;
     }
 
     /// <summary>Pausa a animacao (sessao bloqueada), mantendo o cursor aplicado.</summary>
@@ -133,7 +164,6 @@ internal sealed class CursorEngine : IDisposable
         _disposed = true;
         _timer.Stop();
         _timer.Dispose();
-        Restore();
-        _art.Dispose();
+        // A restauracao e responsabilidade do TrayApp, que respeita RestoreOnExit.
     }
 }

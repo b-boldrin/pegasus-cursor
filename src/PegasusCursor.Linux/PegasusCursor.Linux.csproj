@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>PegasusCursor</AssemblyName>
     <RootNamespace>PegasusCursor.Linux</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\assets\pegasus.png" LogicalName="PegasusCursor.Linux.pegasus.png" />
+    <EmbeddedResource Include="..\..\assets\pegasus-hand.png" LogicalName="PegasusCursor.Linux.pegasus-hand.png" />
     <EmbeddedResource Include="..\..\assets\icon.png" LogicalName="PegasusCursor.Linux.icon.png" />
   </ItemGroup>
 

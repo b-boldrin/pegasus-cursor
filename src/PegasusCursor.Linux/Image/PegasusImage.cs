@@ -11,14 +11,20 @@ namespace PegasusCursor.Linux;
 internal static class PegasusImage
 {
     private const string ResourceName = "PegasusCursor.Linux.pegasus.png";
+    private const string HandResourceName = "PegasusCursor.Linux.pegasus-hand.png";
 
-    public static RgbaImage LoadArt()
+    public static RgbaImage LoadArt() => Load(ResourceName, "Pegasus");
+
+    /// <summary>Arte da mão usada no cursor de link (pointer/hand).</summary>
+    public static RgbaImage LoadHandArt() => Load(HandResourceName, "mão");
+
+    private static RgbaImage Load(string resource, string label)
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName)
-                           ?? throw new InvalidOperationException("Arte do Pegasus nao encontrada.");
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource)
+                           ?? throw new InvalidOperationException($"Arte do {label} nao encontrada.");
 
         var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha)
-                    ?? throw new InvalidOperationException("Nao foi possivel decodificar a arte do Pegasus.");
+                    ?? throw new InvalidOperationException($"Nao foi possivel decodificar a arte do {label}.");
 
         return new RgbaImage(image.Width, image.Height, image.Data);
     }

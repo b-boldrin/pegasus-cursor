@@ -2,13 +2,18 @@ using System.Text;
 
 namespace PegasusCursor.Linux;
 
+/// <summary>
+/// Um frame de cursor. O delay, em milissegundos, permite animação: vários
+/// frames com o mesmo <see cref="NominalSize"/> formam um ciclo.
+/// </summary>
 internal sealed record XcursorFrame(
     int NominalSize,
     int Width,
     int Height,
     int HotspotX,
     int HotspotY,
-    byte[] Rgba);
+    byte[] Rgba,
+    uint DelayMs = 0);
 
 /// <summary>Escreve arquivos .cursor no formato Xcursor usado pelo Linux.</summary>
 internal static class XcursorWriter
@@ -62,7 +67,7 @@ internal static class XcursorWriter
         writer.Write((uint)frame.Height);
         writer.Write((uint)frame.HotspotX);
         writer.Write((uint)frame.HotspotY);
-        writer.Write(0u); // delay: sem animacao
+        writer.Write(frame.DelayMs); // 0 = frame unico; > 0 = animacao
 
         var pixels = frame.Rgba;
         for (var i = 0; i < pixels.Length; i += 4)

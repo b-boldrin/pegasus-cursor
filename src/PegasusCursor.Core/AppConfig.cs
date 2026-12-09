@@ -18,6 +18,9 @@ public sealed class AppConfig
     /// <summary>Graus de matiz por segundo (padrão: 30).</summary>
     public int RainbowSpeed { get; set; } = 30;
 
+    /// <summary>Aplica a arte da mão no cursor de link (pointer/hand).</summary>
+    public bool PointerEnabled { get; set; } = true;
+
     public bool StartWithSystem { get; set; }
 
     public bool RestoreOnExit { get; set; } = true;

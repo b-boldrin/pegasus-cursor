@@ -77,14 +77,15 @@ internal static class Program
         var config = new AppConfig();
         config.Normalize();
 
-        var art = PegasusArt.Load();
-        using var engine = new CursorEngine(art);
+        using var art = PegasusArt.Load();
+        using var handArt = PegasusArt.LoadHand();
+        using var engine = new CursorEngine(art, handArt);
         engine.SetPreviewColor(
             config.Rainbow
                 ? AppConfig.FromHsl(285)
                 : AppConfig.ParseColor(config.Color));
 
-        using var form = new MainForm(config, engine, art) { PreviewMode = true };
+        using var form = new MainForm(config, engine, art, handArt) { PreviewMode = true };
         Application.Run(form);
         return 0;
     }
